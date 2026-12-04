@@ -43,12 +43,11 @@ export const profile = {
       tagline: "The punisher of your .NET app: allocate memory, peg CPUs and throw the unthrowable, on demand.",
     },
     {
-      name: "dotnet-nats-server",
-      url: "https://github.com/niklasfp/dotnet-nats-server",
-      language: "C#",
+      name: "glintdiff",
+      url: "https://github.com/niklasfp/glintdiff",
+      language: "Rust",
       icon: "nodes",
-      tagline: "A NATS server running in-process in .NET, via a Go-compiled native library.",
-      status: "WIP",
+      tagline: "Fast, low-memory Git branch review TUI and native desktop app, written in Rust.",
     },
   ] satisfies Project[],
 };

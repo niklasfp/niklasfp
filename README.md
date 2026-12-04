@@ -34,9 +34,9 @@ and run the same on Windows, macOS and Linux.
       </picture></a>
     </td>
     <td width="50%">
-      <a href="https://github.com/niklasfp/dotnet-nats-server"><picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/card-dotnet-nats-server-dark.svg">
-        <img src="assets/card-dotnet-nats-server-light.svg" width="100%" alt="dotnet-nats-server: an in-process NATS server for .NET">
+      <a href="https://github.com/niklasfp/glintdiff"><picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/card-glintdiff-dark.svg">
+        <img src="assets/card-glintdiff-light.svg" width="100%" alt="glintdiff: fast, low-memory Git branch review in the terminal and as a desktop app">
       </picture></a>
     </td>
   </tr>
