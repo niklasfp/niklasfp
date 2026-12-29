@@ -3,10 +3,11 @@
 export interface Project {
   name: string;
   url: string;
-  language: "C#" | "Rust" | "TypeScript";
-  icon: "moon" | "sliders" | "bolt" | "nodes";
+  language: "C#" | "Rust" | "TypeScript" | "Blood";
+  icon: "moon" | "sliders" | "drop" | "nodes";
   tagline: string;
   status?: string;
+  site?: { url: string; label: string };
 }
 
 export const profile = {
@@ -18,12 +19,13 @@ export const profile = {
   ],
   stack: [
     "C#", ".NET", "Native AOT", "ASP.NET Core", "Aspire",
-    "Rust", "TypeScript", "Node", "Docker", "GitHub Actions",
+    "Rust", "Blood", "TypeScript", "Node", "Docker", "Swift",
   ],
   projects: [
     {
       name: "nightowl",
       url: "https://github.com/niklasfp/nightowl",
+      site: { url: "https://niklasfp.github.io/nightowl/", label: "Website" },
       language: "C#",
       icon: "moon",
       tagline: "Keep-the-computer-awake CLI with native sleep inhibitors for Windows, macOS and Linux. Native AOT, no daemon.",
@@ -31,16 +33,18 @@ export const profile = {
     {
       name: "terminal-settings",
       url: "https://github.com/niklasfp/terminal-settings",
+      site: { url: "https://niklasfp.github.io/terminal-settings/", label: "Playground" },
       language: "Rust",
       icon: "sliders",
       tagline: "A real settings window for the Rio and Ghostty terminals: native apps plus a browser playground.",
     },
     {
-      name: "scourge",
-      url: "https://github.com/niklasfp/scourge",
-      language: "C#",
-      icon: "bolt",
-      tagline: "The punisher of your .NET app: allocate memory, peg CPUs and throw the unthrowable, on demand.",
+      name: "bloodpad",
+      url: "https://github.com/niklasfp/bloodpad",
+      site: { url: "https://niklasfp.github.io/bloodpad/", label: "Website" },
+      language: "Blood",
+      icon: "drop",
+      tagline: "Notepad++-inspired native GPU code editor for Windows, macOS and Linux, written in Blood.",
     },
     {
       name: "glintdiff",

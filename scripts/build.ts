@@ -67,6 +67,7 @@ const languageColors: Record<Project["language"], string> = {
   "C#": "#178600",
   Rust: "#dea584",
   TypeScript: "#3178c6",
+  Blood: "#c1121f",
 };
 
 const mono = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
@@ -217,7 +218,7 @@ const icons: Record<Project["icon"], (c: string) => string> = {
   sliders: (c) =>
     `<g stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M13 16h22M13 24h22M13 32h22"/></g>` +
     `<g fill="${c}"><circle cx="19" cy="16" r="3.6"/><circle cx="29" cy="24" r="3.6"/><circle cx="22" cy="32" r="3.6"/></g>`,
-  bolt: (c) => `<path d="M27 11 15 27h8l-2 10 12-16h-8z" fill="${c}"/>`,
+  drop: (c) => `<path d="M24 10c5 7 10 12.5 10 18a10 10 0 0 1-20 0c0-5.5 5-11 10-18z" fill="${c}"/>`,
   nodes: (c) =>
     `<g stroke="${c}" stroke-width="2"><path d="M24 14 14 32h20z" fill="none"/></g>` +
     `<g fill="${c}"><circle cx="24" cy="14" r="4"/><circle cx="14" cy="32" r="4"/><circle cx="34" cy="32" r="4"/></g>`,
@@ -238,9 +239,18 @@ function wrap(text: string, maxChars: number): string[] {
   return out;
 }
 
-function card(p: Project, t: Theme): string {
+// An SVG shown through <img> can't contain links, so a card with a site is emitted as two
+// slices of the same drawing that the README places side by side, each with its own link.
+// The split is vertical so that the slices share one line and can't drift apart on phones.
+function card(p: Project, t: Theme, part: "main" | "site" = "main"): string {
   const W = 440;
   const H = 150;
+  const splitX = p.site ? W * 0.75 : W;
+  const [viewX, viewW] = part === "site" ? [splitX, W - splitX] : [0, splitX];
+  const title = part === "site" ? `${p.name}: ${p.site!.label}` : `${p.name}: ${p.tagline}`;
+  const siteLabel = p.site
+    ? `<text x="${W - 24}" y="${H - 17.5}" text-anchor="end" font-family="${esc(sans)}" font-size="12.5" font-weight="600" fill="${t.accent}">${esc(p.site.label)} ↗</text>`
+    : "";
   const lines = wrap(p.tagline, 50).slice(0, 3);
   const langColor = languageColors[p.language];
   const nameWidth = p.name.length * 10.4;
@@ -249,8 +259,8 @@ function card(p: Project, t: Theme): string {
       `<text x="${r1(104 + nameWidth)}" y="36" font-family="${esc(mono)}" font-size="11" fill="${t.muted}">${esc(p.status)}</text>`
     : "";
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="title">
-<title id="title">${esc(p.name)}: ${esc(p.tagline)}</title>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${viewW}" height="${H}" viewBox="${viewX} 0 ${viewW} ${H}" role="img" aria-labelledby="title">
+<title id="title">${esc(title)}</title>
 <defs>
   <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="${t.accent}" stop-opacity="0.22"/><stop offset="1" stop-color="${t.accent2}" stop-opacity="0.22"/>
@@ -268,6 +278,7 @@ ${status}
 ${lines.map((l, i) => `<text x="88" y="${64 + i * 19}" font-family="${esc(sans)}" font-size="13" fill="${t.muted}">${esc(l)}</text>`).join("\n")}
 <circle cx="94" cy="${H - 22}" r="6" fill="${langColor}"/>
 <text x="106" y="${H - 17.5}" font-family="${esc(sans)}" font-size="12.5" fill="${t.muted}">${esc(p.language)}</text>
+${siteLabel}
 </svg>
 `;
 }
@@ -300,7 +311,7 @@ function stack(t: Theme): string {
       const g =
         `<g>` +
         `<rect x="${r1(x)}" y="${r * 46 + 1}" width="${p.w}" height="34" rx="17" fill="${t.pillBg}" stroke="${t.border}"/>` +
-        `<circle cx="${r1(x + 14)}" cy="${r * 46 + 18}" r="3" fill="${i % 2 ? t.accent2 : t.accent}"/>` +
+        `<circle cx="${r1(x + 14)}" cy="${r * 46 + 18}" r="3" fill="${p.label === "Blood" ? languageColors.Blood : i % 2 ? t.accent2 : t.accent}"/>` +
         `<text x="${r1(x + 22)}" y="${r * 46 + 22.5}" font-family="${esc(mono)}" font-size="13" fill="${t.text}">${esc(p.label)}</text></g>`;
       x += p.w + gap;
       i++;
@@ -327,6 +338,9 @@ const emit = (file: string, svg: string) => {
 for (const t of themes) {
   emit(`header-${t.name}.svg`, header(t));
   emit(`stack-${t.name}.svg`, stack(t));
-  for (const p of profile.projects) emit(`card-${p.name}-${t.name}.svg`, card(p, t));
+  for (const p of profile.projects) {
+    emit(`card-${p.name}-${t.name}.svg`, card(p, t));
+    if (p.site) emit(`card-${p.name}-site-${t.name}.svg`, card(p, t, "site"));
+  }
 }
 console.log(`Wrote ${written.length} files to assets/`);
